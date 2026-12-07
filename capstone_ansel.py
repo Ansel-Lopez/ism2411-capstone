@@ -51,3 +51,76 @@ print("Duplicate rows:", df.duplicated().sum())
 # extra spaces, and misspellings.
 # Quantity Sold contains unusual values of 0 and 9999.
 # The dataset contains 40 exact duplicate rows.
+
+# --- 2. CLEAN ---
+
+# Standardize column names to make them easier to reference.
+df.columns = df.columns.str.lower().str.replace(" ", "_")
+
+# Record the original number of rows for comparison.
+raw_rows = len(df)
+
+# Remove duplicate rows to prevent double-counting sales.
+df = df.drop_duplicates()
+
+# Remove rows without dates because they cannot be used
+# to accurately analyze monthly revenue.
+df = df.dropna(subset=["order_date"])
+
+# Convert mixed date formats and turn invalid dates into NaT.
+df["order_date"] = pd.to_datetime(df["order_date"],
+                                  format="mixed",
+                                  errors="coerce")
+
+# Remove invalid dates to ensure accurate time-based analysis.
+df = df.dropna(subset=["order_date"])
+
+# Remove dollar signs and commas so prices can be used
+# in mathematical calculations.
+df["unit_price"] = df["unit_price"].str.replace("$", "", regex=False)
+df["unit_price"] = df["unit_price"].str.replace(",", "", regex=False).astype(float)
+
+# Exclude product returns because the analysis focuses
+# on forward sales rather than net revenue.
+df = df[df["unit_price"] >= 0]
+
+# Remove impossible quantities of 9999 and zero because
+# they do not represent valid completed sales.
+df = df[df["quantity_sold"] != 9999]
+df = df[df["quantity_sold"] != 0]
+
+# Fill missing quantities with the median because it
+# represents a typical quantity without outlier influence.
+df["quantity_sold"] = df["quantity_sold"].fillna(df["quantity_sold"].median())
+
+# Label missing regions as Unknown to preserve sales
+# without incorrectly assigning them to another region.
+df["region"] = df["region"].fillna("Unknown")
+
+# Standardize capitalization and remove extra spaces
+# to prevent the same category from appearing separately.
+df["product_category"] = df["product_category"].str.strip().str.title()
+
+# Correct misspelled categories to ensure accurate grouping.
+df["product_category"] = df["product_category"].replace({
+    "Electronix": "Electronics",
+    "Furnitu Re": "Furniture"
+})
+
+# Verify that cleaning resolved the data quality issues.
+print("Raw rows:", raw_rows)
+print("Clean shape:", df.shape)
+print("Rows removed:", raw_rows - len(df))
+print(df.isnull().sum())
+print(df["product_category"].value_counts())
+print(df["region"].value_counts())
+
+print(df.describe())
+df.info()
+
+# Cleaning results:
+# The dataset was reduced from 5000 to 4747 rows.
+# A total of 253 rows were removed, retaining 94.94% of the data.
+# All remaining columns have no missing values.
+# Dates and monetary values now have appropriate data types.
+# Missing regions were labeled Unknown rather than discarded.
