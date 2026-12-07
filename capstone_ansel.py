@@ -139,3 +139,31 @@ df["quarter"] = df["order_date"].dt.quarter
 # Verify the calculated columns.
 print(df.head())
 print("Shape after derived columns:", df.shape)
+
+# --- 4. DESCRIPTIVE SUMMARY ---
+
+# Display descriptive statistics for the cleaned dataset.
+print("\nDescriptive statistics:")
+print(df.describe())
+
+# Calculate overall sales revenue.
+print("\nTotal revenue:", df["revenue"].sum())
+
+# Calculate the average and median order-line value.
+print("Average order-line value:", df["revenue"].mean())
+print("Median order-line value:", df["revenue"].median())
+
+# Calculate total units sold.
+print("Total units sold:", df["quantity_sold"].sum())
+
+# Compare total revenue across regions.
+print("\nRevenue by region:")
+print(df.groupby("region")["revenue"].sum().sort_values(ascending=False))
+
+# Descriptive summary:
+# Total sales revenue was $2,027,118.34 across 4747 order lines.
+# Total units sold were 16528.
+# The average order-line value was $427.03,
+# compared to a median of $159.96.
+# The South region generated the highest regional revenue
+# at $618,133.40.
