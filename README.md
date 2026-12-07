@@ -18,4 +18,4 @@ spending behavior.
 
 # AI Disclosure
 ChatGPT was used for Python syntax assistance, and debugging,
-during this practice capstone.
+during this practice capstone. As well as pdf formatting.
