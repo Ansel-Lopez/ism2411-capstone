@@ -200,3 +200,37 @@ plt.show()
 # Electronics generated 40.97% of total sales revenue
 # and led all four regions, accounting for 56.95% of
 # Western revenue compared to 30.91% of Southern revenue.
+
+# --- 6. BUSINESS QUESTION 2 ---
+# Which months generate the highest revenue compared to average?
+
+monthly_revenue = df.groupby("month")["revenue"].sum().reset_index()
+
+print("\nMonthly revenue:")
+print(monthly_revenue)
+
+average = monthly_revenue["revenue"].mean()
+peak = monthly_revenue["revenue"].max()
+percentage = ((peak - average) / average) * 100
+
+print("Average monthly revenue:", average)
+print("Highest monthly revenue:", peak)
+print("Percentage above average:", percentage)
+
+# A line chart shows revenue changes over time.
+plt.figure(figsize=(10, 5))
+
+plt.plot(monthly_revenue["month"], monthly_revenue["revenue"],
+         marker="o", color="steelblue", linewidth=2)
+
+plt.axhline(average, color="red", linestyle="--", label="Monthly Average")
+
+plt.title("Monthly Sales Revenue - 2025",
+          fontsize=14, fontweight="bold")
+plt.xlabel("Month")
+plt.ylabel("Revenue ($)")
+plt.xticks(range(1, 13))
+plt.legend()
+plt.tight_layout()
+plt.savefig("charts/q2_monthly_revenue.png", dpi=150, bbox_inches="tight")
+plt.show()
