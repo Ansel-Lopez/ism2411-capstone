@@ -237,3 +237,43 @@ plt.show()
 
 # Finding: December generated $216,243.15 in revenue,
 # 28.01% above the monthly average, followed closely by November.
+
+# --- 7. BUSINESS QUESTION 3 ---
+# Which customer segment has the highest average order-line value?
+
+segment_revenue = (df.groupby("customer_segment")["revenue"]
+                   .mean()
+                   .reset_index()
+                   .sort_values("revenue", ascending=False))
+
+print("\nAverage order-line value by customer segment:")
+print(segment_revenue)
+
+corporate = df[df["customer_segment"] == "Corporate"]["revenue"].mean()
+consumer = df[df["customer_segment"] == "Consumer"]["revenue"].mean()
+
+difference = ((corporate - consumer) / consumer) * 100
+
+print("Corporate average:", corporate)
+print("Consumer average:", consumer)
+print("Percentage difference:", difference)
+
+# A bar chart compares average spending across customer segments.
+
+plt.figure(figsize=(8, 5))
+
+sns.barplot(data=segment_revenue,
+            x="customer_segment",
+            y="revenue",
+            color="seagreen")
+
+plt.title("Average Order-Line Value by Customer Segment",
+          fontsize=14, fontweight="bold")
+plt.xlabel("Customer Segment")
+plt.ylabel("Average Order-Line Value ($)")
+plt.tight_layout()
+plt.savefig("charts/q3_customer_segment.png", dpi=150, bbox_inches="tight")
+plt.show()
+
+# Finding: Corporate customers averaged $651.27 per order line,
+# 104.06% more than Consumer customers at $319.15.
