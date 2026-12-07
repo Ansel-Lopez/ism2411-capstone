@@ -124,3 +124,18 @@ df.info()
 # All remaining columns have no missing values.
 # Dates and monetary values now have appropriate data types.
 # Missing regions were labeled Unknown rather than discarded.
+
+# --- 3. DERIVED COLUMNS ---
+
+# Calculate revenue for each order line.
+df["revenue"] = df["unit_price"] * df["quantity_sold"]
+
+# Extract the month to analyze monthly revenue trends.
+df["month"] = df["order_date"].dt.month
+
+# Extract the quarter to allow quarterly comparisons.
+df["quarter"] = df["order_date"].dt.quarter
+
+# Verify the calculated columns.
+print(df.head())
+print("Shape after derived columns:", df.shape)
