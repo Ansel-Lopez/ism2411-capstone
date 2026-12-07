@@ -277,3 +277,10 @@ plt.show()
 
 # Finding: Corporate customers averaged $651.27 per order line,
 # 104.06% more than Consumer customers at $319.15.
+
+# --- 8. SAVE CLEAN DATA ---
+
+# Save the cleaned dataset for future analysis.
+df.to_csv("data/clean_data.csv", index=False)
+
+print("\nCapstone complete. Clean data saved to data/clean_data.csv")
