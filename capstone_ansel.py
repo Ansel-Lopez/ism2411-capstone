@@ -39,91 +39,73 @@ print(df["Product Category"].value_counts())
 print("Duplicate rows:", df.duplicated().sum())
 
 # Data quality observations:
-# The raw dataset contains 5000 rows and 6 columns.
-# Column names contain spaces and capital letters.
-# Order Date has 17 missing values and inconsistent date formats.
-# Some dates contain invalid text.
-# Region has 134 missing values.
-# Quantity Sold has 107 missing values.
-# Unit Price is stored as text and contains dollar signs.
-# Negative unit prices represent product returns.
-# Product Category contains inconsistent capitalization,
-# extra spaces, and misspellings.
-# Quantity Sold contains unusual values of 0 and 9999.
-# The dataset contains 40 exact duplicate rows.
+# Column names contain spaces and capitals.
+# Dates contain missing values and inconsistent formats.
+# Region and quantity_sold contain missing values.
+# Unit prices contain dollar signs and negative values.
+# Product categories contain typos and inconsistent capitalization.
+# Quantities contain invalid values of 0 and 9999.
+# The dataset contains 40 duplicate rows.
 
 # --- 2. CLEAN ---
 
-# Standardize column names to make them easier to reference.
+# Standardize column names for easier referencing.
 df.columns = df.columns.str.lower().str.replace(" ", "_")
 
-# Record the original number of rows for comparison.
 raw_rows = len(df)
 
-# Remove duplicate rows to prevent double-counting sales.
+# Remove duplicates to prevent double-counting sales.
 df = df.drop_duplicates()
 
-# Remove rows without dates because they cannot be used
-# to accurately analyze monthly revenue.
+# Remove missing dates for accurate time analysis.
 df = df.dropna(subset=["order_date"])
 
-# Convert mixed date formats and turn invalid dates into NaT.
+# Convert mixed date formats and flag invalid dates.
 df["order_date"] = pd.to_datetime(df["order_date"],
                                   format="mixed",
                                   errors="coerce")
 
-# Remove invalid dates to ensure accurate time-based analysis.
+# Remove invalid dates.
 df = df.dropna(subset=["order_date"])
 
-# Remove dollar signs and commas so prices can be used
-# in mathematical calculations.
+# Convert currency text to numeric values for calculations.
 df["unit_price"] = df["unit_price"].str.replace("$", "", regex=False)
 df["unit_price"] = df["unit_price"].str.replace(",", "", regex=False).astype(float)
 
-# Exclude product returns because the analysis focuses
-# on forward sales rather than net revenue.
+# Exclude returns to focus on forward sales.
 df = df[df["unit_price"] >= 0]
 
-# Remove impossible quantities of 9999 and zero because
-# they do not represent valid completed sales.
+# Remove invalid quantities that distort sales totals.
 df = df[df["quantity_sold"] != 9999]
 df = df[df["quantity_sold"] != 0]
 
-# Fill missing quantities with the median because it
-# represents a typical quantity without outlier influence.
+# Fill missing quantities with the median to limit outlier influence.
 df["quantity_sold"] = df["quantity_sold"].fillna(df["quantity_sold"].median())
 
-# Label missing regions as Unknown to preserve sales
-# without incorrectly assigning them to another region.
+# Label missing regions as Unknown to preserve sales.
 df["region"] = df["region"].fillna("Unknown")
 
-# Standardize capitalization and remove extra spaces
-# to prevent the same category from appearing separately.
+# Standardize category names for accurate grouping.
 df["product_category"] = df["product_category"].str.strip().str.title()
 
-# Correct misspelled categories to ensure accurate grouping.
+# Correct category misspellings.
 df["product_category"] = df["product_category"].replace({
     "Electronix": "Electronics",
     "Furnitu Re": "Furniture"
 })
 
-# Verify that cleaning resolved the data quality issues.
+# Verify the cleaning results.
 print("Raw rows:", raw_rows)
 print("Clean shape:", df.shape)
 print("Rows removed:", raw_rows - len(df))
 print(df.isnull().sum())
 print(df["product_category"].value_counts())
 print(df["region"].value_counts())
-
 print(df.describe())
 df.info()
 
-# Cleaning results:
-# The dataset was reduced from 5000 to 4747 rows.
-# A total of 253 rows were removed, retaining 94.94% of the data.
-# All remaining columns have no missing values.
-# Dates and monetary values now have appropriate data types.
-# Missing regions were labeled Unknown rather than discarded.
+# Cleaning retained 4747 of 5000 rows (94.94%),
+# with no remaining missing values.
 
 # --- 3. DERIVED COLUMNS ---
 
@@ -161,12 +143,8 @@ print("\nRevenue by region:")
 print(df.groupby("region")["revenue"].sum().sort_values(ascending=False))
 
 # Descriptive summary:
-# Total sales revenue was $2,027,118.34 across 4747 order lines.
-# Total units sold were 16528.
-# The average order-line value was $427.03,
-# compared to a median of $159.96.
-# The South region generated the highest regional revenue
-# at $618,133.40.
+# Total sales revenue was $2,027,118.34 across 4747 order lines,
+# with an average order-line value of $427.03.
 
 # --- 5. BUSINESS QUESTION 1 ---
 # Which product category generates the most revenue,
