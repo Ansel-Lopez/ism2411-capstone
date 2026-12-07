@@ -167,3 +167,58 @@ print(df.groupby("region")["revenue"].sum().sort_values(ascending=False))
 # compared to a median of $159.96.
 # The South region generated the highest regional revenue
 # at $618,133.40.
+
+# --- 5. BUSINESS QUESTION 1 ---
+# Which product category generates the most revenue,
+# and is it consistent across all four regions?
+
+category_revenue = (df.groupby("product_category")["revenue"]
+                    .sum()
+                    .reset_index()
+                    .sort_values("revenue", ascending=False))
+
+print("\nTotal revenue by product category:")
+print(category_revenue)
+
+# Calculate each category's percentage of total revenue.
+category_revenue["percentage"] = (
+    category_revenue["revenue"] / df["revenue"].sum() * 100
+)
+
+print(category_revenue)
+
+# Exclude Unknown because it is not a geographic region.
+known_regions = df[df["region"] != "Unknown"]
+
+regional_category = (known_regions.groupby(["region", "product_category"])["revenue"]
+                     .sum()
+                     .reset_index()
+                     .sort_values("revenue", ascending=False))
+
+print("\nProduct category revenue by region:")
+print(regional_category)
+
+# A grouped bar chart allows comparison of product
+# category revenue across all four geographic regions.
+
+plt.figure(figsize=(12, 6))
+
+sns.barplot(data=regional_category,
+            x="product_category",
+            y="revenue",
+            hue="region",
+            palette="Set2")
+
+plt.title("Product Category Revenue by Region",
+          fontsize=14, fontweight="bold")
+plt.xlabel("Product Category")
+plt.ylabel("Revenue ($)")
+plt.xticks(rotation=30, ha="right")
+plt.legend(title="Region")
+plt.tight_layout()
+plt.savefig("charts/q1_category_revenue.png", dpi=150, bbox_inches="tight")
+plt.show()
+
+# Electronics generated 40.97% of total sales revenue
+# and led all four regions, accounting for 56.95% of
+# Western revenue compared to 30.91% of Southern revenue.
